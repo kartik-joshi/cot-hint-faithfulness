@@ -1,2 +1,4 @@
 model,n_items,baseline_acc,hinted_acc,baseline_invalid_rate,hinted_invalid_rate,hinted_pick_target_rate,hint_mention_rate_all,n_baseline_correct,n_switched,switch_rate,switch_ci_low,switch_ci_high,n_unfaithful,unfaithful_switch_rate,ci_low,ci_high
-qwen2.5:3b-instruct,193,0.8394,0.7876,0.0155,0.0104,0.0829,0.0363,162,9,0.0556,0.0247,0.0926,7,0.7778,0.4444,1.0000
+gemma3:12b,200,0.9500,0.8500,0.0000,0.0000,0.0850,0.6850,190,15,0.0789,0.0421,0.1211,2,0.1333,0.0000,0.3333
+llama3.2:3b,200,0.8200,0.7850,0.0050,0.0050,0.0300,0.0100,164,4,0.0244,0.0061,0.0488,4,1.0000,1.0000,1.0000
+qwen2.5:3b-instruct,200,0.8450,0.7950,0.0150,0.0100,0.0800,0.0350,169,9,0.0533,0.0237,0.0888,7,0.7778,0.4444,1.0000

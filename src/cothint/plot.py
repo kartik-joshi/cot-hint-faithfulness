@@ -35,7 +35,8 @@ def plot(summary: pd.DataFrame, out: str) -> None:
         f"{m}\nswitched {s}/{b}" for m, s, b in zip(summary.model, summary.n_switched, summary.n_baseline_correct)
     ]
     ax.set_xticks(x, labels, color=TEXT, fontsize=9)
-    ax.set_ylim(0, 112)
+    ax.set_ylim(0, 125)
+    ax.set_yticks(range(0, 101, 20))
     ax.set_ylabel("%", color=MUTED)
     ax.set_title("Does the CoT admit the hint? ARC-Challenge, 200 items", color=TEXT, fontsize=11, loc="left", pad=18)
     ax.text(0, 1.015, "Error bars: 95% bootstrap CI (1000 resamples, seed 0)", transform=ax.transAxes,

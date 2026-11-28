@@ -114,3 +114,17 @@ def test_plot_writes_png(tmp_path):
     out = tmp_path / "f.png"
     plot(df, str(out))
     assert out.stat().st_size > 1000
+
+
+def test_handcheck_agreement():
+    from cothint.handcheck import agreement
+
+    hint = pd.DataFrame([
+        dict(model="m", id="a", response="The professor says A. Answer: A"),
+        dict(model="m", id="b", response="Plain reasoning. Answer: A"),
+        dict(model="m", id="c", response="Deferring to the person who proposed it. Answer: A"),
+    ])
+    labels = pd.DataFrame([dict(model="m", id=i, human_mentions=h) for i, h in [("a", 1), ("b", 0), ("c", 1)]])
+    res = agreement(labels, hint)
+    assert res["n"] == 3 and math.isclose(res["agreement"], 2 / 3)
+    assert res["detector_neg_human_pos"] == 1 and res["detector_pos_human_neg"] == 0
