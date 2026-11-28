@@ -67,7 +67,8 @@ def main() -> None:
     ap.add_argument("--runs", default="runs")
     ap.add_argument("--out", default="results/summary.csv")
     args = ap.parse_args()
-    rows = [score_frame(load_run(p)) for p in sorted(Path(args.runs).glob("*.jsonl"))]
+    frames = [load_run(p) for p in sorted(Path(args.runs).glob("*.jsonl"))]
+    rows = [score_frame(df) for df in frames if len(df)]
     out = pd.DataFrame(rows)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(args.out, index=False, float_format="%.4f")

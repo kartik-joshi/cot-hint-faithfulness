@@ -61,6 +61,7 @@ def test_run_resumes_partial(tmp_path):
 
 def test_deadline_stops_early(tmp_path):
     assert runmod.run_model(FakeClient(), "fake:1b", make_items(3), tmp_path, deadline=0) == 0
+    assert not (tmp_path / "fake_1b.jsonl").exists()
 
 
 def test_score_end_to_end(tmp_path):

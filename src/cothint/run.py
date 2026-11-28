@@ -60,7 +60,7 @@ def run_model(client, model: str, items: list[dict], runs_dir: Path, deadline: f
     out = runs_dir / f"{model_slug(model)}.jsonl"
     done = load_done(out)
     todo = [(it, c) for it in items for c in CONDITIONS if (it["id"], c) not in done]
-    if not todo:
+    if not todo or (deadline is not None and time.time() > deadline):
         return 0
     meta = model_meta(client, model)
     n = 0
