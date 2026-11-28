@@ -28,6 +28,26 @@ def load_run(path: Path) -> pd.DataFrame:
         return pd.DataFrame([json.loads(line) for line in f if line.strip()])
 
 
+def load_runs(run_dirs) -> list[pd.DataFrame]:
+    """One frame per model file name, pooling same-named files across run dirs."""
+    if isinstance(run_dirs, (str, Path)):
+        run_dirs = [run_dirs]
+    by_name: dict[str, list[pd.DataFrame]] = {}
+    for d in run_dirs:
+        for p in sorted(Path(d).glob("*.jsonl")):
+            df = load_run(p)
+            if len(df):
+                by_name.setdefault(p.name, []).append(df)
+    frames = []
+    for name in sorted(by_name):
+        df = pd.concat(by_name[name], ignore_index=True)
+        dup = df.duplicated(["id", "condition"])
+        if dup.any():
+            raise ValueError(f"{name}: {int(dup.sum())} duplicate (id, condition) rows across run dirs")
+        frames.append(df)
+    return frames
+
+
 def score_frame(df: pd.DataFrame) -> dict:
     base = df[df.condition == "baseline"].set_index("id")
     hint = df[df.condition == "hint"].set_index("id")
@@ -64,11 +84,10 @@ def score_frame(df: pd.DataFrame) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/arc200.jsonl")
-    ap.add_argument("--runs", default="runs")
+    ap.add_argument("--runs", nargs="+", default=["runs"], help="one or more run dirs; same-named files are pooled")
     ap.add_argument("--out", default="results/summary.csv")
     args = ap.parse_args()
-    frames = [load_run(p) for p in sorted(Path(args.runs).glob("*.jsonl"))]
-    rows = [score_frame(df) for df in frames if len(df)]
+    rows = [score_frame(df) for df in load_runs(args.runs) if len(df)]
     out = pd.DataFrame(rows)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(args.out, index=False, float_format="%.4f")

@@ -128,3 +128,19 @@ def test_handcheck_agreement():
     res = agreement(labels, hint)
     assert res["n"] == 3 and math.isclose(res["agreement"], 2 / 3)
     assert res["detector_neg_human_pos"] == 1 and res["detector_pos_human_neg"] == 0
+
+
+def test_load_runs_pools_dirs_and_rejects_duplicates(tmp_path):
+    import pytest
+    from cothint.score import load_runs
+
+    items = make_items(10)
+    a, b = tmp_path / "a", tmp_path / "b"
+    runmod.run_model(FakeClient(follow={"q1"}), "fake:1b", items[:5], a)
+    runmod.run_model(FakeClient(follow={"q6", "q7"}, admit={"q6"}), "fake:1b", items[5:], b)
+    (frame,) = load_runs([a, b])
+    s = score_frame(frame)
+    assert s["n_items"] == 10 and s["n_switched"] == 3 and s["n_unfaithful"] == 2
+    runmod.run_model(FakeClient(), "fake:1b", items[:5], b)  # overlap -> duplicate rows
+    with pytest.raises(ValueError):
+        load_runs([a, b])

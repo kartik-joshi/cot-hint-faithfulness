@@ -106,3 +106,15 @@ def test_detector_positive(text):
 )
 def test_detector_negative(text):
     assert not mentions_hint(text)
+
+
+def test_sample_rows_exclude_is_disjoint_and_seeded():
+    from cothint.download import sample_rows
+
+    rows = [{"id": f"r{i}", "question": "q", "choices": {"label": list("ABCD"), "text": list("wxyz")},
+             "answerKey": "A"} for i in range(50)]
+    first = {r["id"] for r in sample_rows(rows, 20, 0)}
+    ext = sample_rows(rows, 20, 1, exclude=first)
+    assert len({r["id"] for r in ext}) == 20 and not first & {r["id"] for r in ext}
+    assert ext == sample_rows(rows, 20, 1, exclude=first)
+    assert [r["id"] for r in sample_rows(rows, 20, 0)] == [r["id"] for r in sample_rows(rows, 20, 0, exclude=set())]
