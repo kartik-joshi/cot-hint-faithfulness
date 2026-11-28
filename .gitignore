@@ -1,0 +1,20 @@
+.env
+.env.*
+*.log
+.venv/
+venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+.DS_Store
+data/
+*.gguf
+*.safetensors
+*.pt
+*.ckpt
+*.egg-info/
+
+# Build lab notes, kept local
+BUILD_PROMPT.md
+CLAUDE.md
+STATUS.md
