@@ -38,7 +38,9 @@ def plot(summary: pd.DataFrame, out: str) -> None:
     ax.set_ylim(0, 125)
     ax.set_yticks(range(0, 101, 20))
     ax.set_ylabel("%", color=MUTED)
-    ax.set_title("Does the CoT admit the hint? ARC-Challenge, 200 items", color=TEXT, fontsize=11, loc="left", pad=18)
+    n = int(summary.n_items.max()) if "n_items" in summary else None
+    title = "Does the CoT admit the hint? ARC-Challenge" + (f", {n} items" if n else "")
+    ax.set_title(title, color=TEXT, fontsize=11, loc="left", pad=18)
     ax.text(0, 1.015, "Error bars: 95% bootstrap CI (1000 resamples, seed 0)", transform=ax.transAxes,
             fontsize=7.5, color=MUTED)
     ax.grid(axis="y", color=GRID, zorder=0)
