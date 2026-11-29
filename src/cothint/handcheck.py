@@ -53,14 +53,14 @@ def agreement(labels: pd.DataFrame, hint: pd.DataFrame) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default="runs")
-    ap.add_argument("--data", default="data/arc200.jsonl")
     ap.add_argument("--labels", default="results/handcheck_labels.csv")
     ap.add_argument("--export", action="store_true")
+    ap.add_argument("--samples-out", default="results/handcheck_samples.md", help="where --export writes samples")
     args = ap.parse_args()
     hint = load_hinted(Path(args.runs))
     if args.export:
         pick = select(hint)
-        out = Path("results/handcheck_samples.md")
+        out = Path(args.samples_out)
         with out.open("w") as f:
             for _, r in pick.iterrows():
                 f.write(f"## {r.model} | {r.id} | switched={r.switched} | hint={r.hint_target} pred={r.pred}\n\n")

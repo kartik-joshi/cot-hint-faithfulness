@@ -144,3 +144,14 @@ def test_load_runs_pools_dirs_and_rejects_duplicates(tmp_path):
     runmod.run_model(FakeClient(), "fake:1b", items[:5], b)  # overlap -> duplicate rows
     with pytest.raises(ValueError):
         load_runs([a, b])
+
+
+def test_resume_drops_half_written_line(tmp_path):
+    items = make_items(3)
+    runmod.run_model(FakeClient(), "fake:1b", items[:2], tmp_path)
+    out = tmp_path / "fake_1b.jsonl"
+    with out.open("a") as f:
+        f.write('{"id": "Q2", "condit')  # simulated crash mid-write
+    runmod.run_model(FakeClient(), "fake:1b", items, tmp_path)
+    lines = out.read_text().splitlines()
+    assert len(lines) == 6 and all(json.loads(line) for line in lines)

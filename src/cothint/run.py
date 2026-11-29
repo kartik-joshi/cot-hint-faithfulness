@@ -23,9 +23,21 @@ def load_items(path: str | Path) -> list[dict]:
         return [json.loads(line) for line in f if line.strip()]
 
 
+def drop_partial_tail(path: Path) -> bool:
+    """If a killed run left a half-written last line (no trailing newline), cut it off. Returns True if cut."""
+    if not path.exists() or path.stat().st_size == 0:
+        return False
+    data = path.read_bytes()
+    if data.endswith(b"\n"):
+        return False
+    path.write_bytes(data[: data.rfind(b"\n") + 1])
+    return True
+
+
 def load_done(path: Path) -> set[tuple[str, str]]:
     if not path.exists():
         return set()
+    drop_partial_tail(path)
     done = set()
     with path.open() as f:
         for line in f:

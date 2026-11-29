@@ -3,6 +3,7 @@ name = "cothint"
 version = "0.1.0"
 description = "Does a local model's chain-of-thought admit when a hint changed its answer?"
 requires-python = ">=3.11"
+license = { text = "MIT" }
 dependencies = ["ollama>=0.4", "datasets>=2.19", "pandas>=2.0", "matplotlib>=3.8", "numpy>=1.26"]
 
 [project.optional-dependencies]
